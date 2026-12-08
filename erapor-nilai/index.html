@@ -580,7 +580,7 @@ const rkBl=v=>v===''||v==null||isNaN(v);
 async function rkBook(p,L){const c=p[0],wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Sheet1');
 ws.columns=[12,30,8,28,...Array(10).fill(6),11,10,11,62,10,62].map(width=>({width}));
 ws.addRow(['NIS','Nama','Kelas','Mapel',...Array.from({length:10},(_,i)=>'TP'+(i+1)),'Rata-rata','Predikat','Nilai Maks','Deskripsi Maks','Nilai Min','Deskripsi Min']);
-L.forEach(s=>{const t=(S.sc[c]||{})[s.id]||[];ws.addRow([s.nisn?s.id+' / '+s.nisn:String(s.id),s.n,s.k||'',rkn(p),...Array.from({length:10},(_,j)=>rkBl(t[j])?'':+t[j])])});
+L.forEach(s=>{const t=(S.sc[c]||{})[s.id]||[];ws.addRow([s.nisn?s.id+' / '+s.nisn:String(s.id),s.n,s.k||'',rkn(p),...Array.from({length:10},(_,j)=>rkBl(t[j])?'':conv(+t[j],c,s.k))])});
 ws.eachRow(r=>r.eachCell({includeEmpty:true},e=>{e.font={name:'Arial',size:10}}));
 return await wb.xlsx.writeBuffer()}
 async function rk(){
@@ -588,7 +588,7 @@ if(S.demo)return SW.fire({icon:'warning',title:'Mode contoh aktif',text:'Export 
 if(!window.ExcelJS)return SW.fire('Gagal','Pustaka Excel belum termuat. Periksa koneksi internet.','error');
 const gr={};VS().forEach(s=>(gr[s.k||'']=gr[s.k||'']||[]).push(s));const ks=Object.keys(gr);
 if(!ks.length)return SW.fire('Belum ada siswa','Tambahkan atau muat data siswa dulu.','info');
-const r=await SW.fire({title:'Export ke Rakumaku',html:`<div style="text-align:left"><label>Mata pelajaran</label><select id=rm>${MI().length>1?`<option value=-1>Semua mapel (${MI().length})</option>`:''}${MI().map(i=>`<option value=${i} ${i==mp?'selected':''}>${esc(MP[i][1])}</option>`).join('')}</select><small>Kelas: ${ks.map(k=>esc(k||'tanpa kelas')).join(', ')}. Satu file per mapel per kelas; hanya kolom NIS sampai TP10 yang diisi (nilai real).</small></div>`,showCancelButton:true,confirmButtonText:'Export',preConfirm:()=>({m:+$('#rm').value})});
+const r=await SW.fire({title:'Export ke Rakumaku',html:`<div style="text-align:left"><label>Mata pelajaran</label><select id=rm>${MI().length>1?`<option value=-1>Semua mapel (${MI().length})</option>`:''}${MI().map(i=>`<option value=${i} ${i==mp?'selected':''}>${esc(MP[i][1])}</option>`).join('')}</select><small>Kelas: ${ks.map(k=>esc(k||'tanpa kelas')).join(', ')}. Satu file per mapel per kelas; hanya kolom NIS sampai TP10 yang diisi dengan nilai jadi (nilai rapor), bukan nilai real.</small></div>`,showCancelButton:true,confirmButtonText:'Export',preConfirm:()=>({m:+$('#rm').value})});
 if(!r.value)return;const m=r.value.m,ps=m<0?MI().map(i=>MP[i]):[MP[m]],fs=[];
 Swal.showLoading&&SW.fire({title:'Menyiapkan file…',allowOutsideClick:false,didOpen:()=>Swal.showLoading()});
 try{for(const p of ps)for(const k of ks){const L=gr[k].filter(s=>od(p[0],s));if(L.length)fs.push([rkName(p,k)+'.xlsx',await rkBook(p,L)])}if(!fs.length)return SW.fire('Tidak ada file','Mapel ini tidak dipesan untuk kelas yang tampil.','info');
