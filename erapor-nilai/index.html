@@ -162,8 +162,8 @@ pm=MP.map((p,i)=>avg(R.filter(r=>r.m[i].n).map(r=>r.m[i].nr))),pc=MP.map((p,i)=>
 $('#m').innerHTML=`<section class="card hero"><small>Rata-rata nilai rapor kelas</small><b class=big>${ra?ra.toFixed(1):'–'}</b><small>${on.length} dari ${R.length} siswa sudah memiliki nilai</small></section>
 <div class=g2><div class="card st"><b>${Math.round(fl/ts*100)||0}%</b><small>Kelengkapan input</small></div><div class="card st"><b>${fl?Math.round(vd/fl*100):0}%</b><small>Valid e-Rapor</small></div>
 <div class="card st"><b>${hi?hi.na.toFixed(1):'–'}</b><small>Tertinggi · ${hi?esc(hi.s.n.split(' ')[0]):'-'}</small></div><div class="card st"><b>${lo?lo.na.toFixed(1):'–'}</b><small>Terendah · ${lo?esc(lo.s.n.split(' ')[0]):'-'}</small></div></div>
-${GL()?'':'<section class=card id=anbox></section>'}
-${GL()?'':'<section class=card id=prabox></section>'}
+${GL()&&!KS()?'':'<section class=card id=anbox></section>'}
+${GL()&&!KS()?'':'<section class=card id=prabox></section>'}
 <section class=card><h3>Rata-rata per mata pelajaran</h3><div style="height:310px"><canvas id=c1></canvas></div></section>
 <section class=card><h3>Sebaran predikat siswa</h3><div style="height:200px"><canvas id=c2></canvas></div></section>
 ${MO()?'':'<section class=card id=pgbox></section>'}
